@@ -1,6 +1,8 @@
 # Compiled ARM output (generated from Bicep in CI; never committed)
 *.json
 !bicepconfig.json
+# The custom role definition is source, not build output (it was missing from the repo until 12-10-2026)
+!identity/*.role.json
 
 # Local overrides (never committed)
 *.local.bicepparam

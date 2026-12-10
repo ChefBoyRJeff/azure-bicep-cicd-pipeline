@@ -1,0 +1,17 @@
+{
+  "Name": "Bicep What-If Reader",
+  "IsCustom": true,
+  "Description": "Read resources and preview (what-if) or validate ARM/Bicep deployments. Cannot create, change, or delete resources. Used by the pull request stage of azure-bicep-cicd-pipeline.",
+  "Actions": [
+    "*/read",
+    "Microsoft.Resources/deployments/whatIf/action",
+    "Microsoft.Resources/deployments/validate/action"
+  ],
+  "NotActions": [],
+  "DataActions": [],
+  "NotDataActions": [],
+  "AssignableScopes": [
+    "/subscriptions/{subscriptionId}/resourceGroups/rg-cicd-dev",
+    "/subscriptions/{subscriptionId}/resourceGroups/rg-cicd-prod"
+  ]
+}

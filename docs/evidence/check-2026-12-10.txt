@@ -1,0 +1,50 @@
+Read-only check, run with a scratch script (az CLI, signed in as me) before the docs rewrite. Nothing in Azure was changed.
+IDs and e-mail addresses are masked. Section 4 also wrote the live custom role, with the subscription ID replaced by
+{subscriptionId}, to a scratch file; that is the source of identity/bicep-whatif-reader.role.json.
+The first run at 09:41 AM got 429 Too Many Requests on the cost query; this rerun retried after 30 s. The cost query
+returned no charge rows for either group (VNets, NSGs and route tables have no charge).
+
+=== Bicep CI/CD pipeline read-only check, 12-10-2026 09:43:18 AM EST ===
+repo 6b28eb7 on main; subscription: AZ104_PracticeSubscription
+
+--- 1. Resource groups and resources ---
+  rg-cicd-dev: exists, 4 resources
+    Microsoft.Network/networkSecurityGroups: nsg-dev-snet-app (eastus)
+    Microsoft.Network/networkSecurityGroups: nsg-dev-snet-data (eastus)
+    Microsoft.Network/routeTables: rt-dev-workload (eastus)
+    Microsoft.Network/virtualNetworks: vnet-dev (eastus)
+  rg-cicd-prod: exists, 4 resources
+    Microsoft.Network/networkSecurityGroups: nsg-prod-snet-app (eastus)
+    Microsoft.Network/networkSecurityGroups: nsg-prod-snet-data (eastus)
+    Microsoft.Network/routeTables: rt-prod-workload (eastus)
+    Microsoft.Network/virtualNetworks: vnet-prod (eastus)
+
+--- 2. Latest deployments in each group (newest 3) ---
+  rg-cicd-dev: deploy-7-1-dev, Succeeded, 2026-10-30 14:30 UTC
+  rg-cicd-dev: network-dev, Succeeded, 2026-10-30 14:30 UTC
+  rg-cicd-dev: nsg-dev-snet-app, Succeeded, 2026-10-30 14:30 UTC
+  rg-cicd-prod: deploy-7-1-prod, Succeeded, 2026-10-30 14:32 UTC
+  rg-cicd-prod: network-prod, Succeeded, 2026-10-30 14:32 UTC
+  rg-cicd-prod: nsg-prod-snet-data, Succeeded, 2026-10-30 14:32 UTC
+
+--- 3. Pipeline app registrations ---
+  gh-cicd-plan: secrets 0, certificates 0, federated credentials 1 (ChefBoyRJeff@156028335/azure-bicep-cicd-pipeline@1435132927:pull_request)
+  gh-cicd-deploy-dev: secrets 0, certificates 0, federated credentials 1 (ChefBoyRJeff@156028335/azure-bicep-cicd-pipeline@1435132927:environment:dev)
+  gh-cicd-deploy-prod: secrets 0, certificates 0, federated credentials 1 (ChefBoyRJeff@156028335/azure-bicep-cicd-pipeline@1435132927:environment:prod)
+
+--- 4. Custom role "Bicep What-If Reader" ---
+  actions: */read, Microsoft.Resources/deployments/whatIf/action, Microsoft.Resources/deployments/validate/action
+  notActions: 0, dataActions: 0, notDataActions: 0
+  assignable scopes: rg-cicd-dev, rg-cicd-prod
+  description: Read resources and preview (what-if) or validate ARM/Bicep deployments. Cannot create, change, or delete resources. Used by the pull request stage of azure-bicep-cicd-pipeline.
+  role file written to scratch (subscription ID replaced by {subscriptionId}): 637 bytes
+
+--- 5. Role assignments in each group ---
+  rg-cicd-dev: 2 assigned at this scope: Bicep What-If Reader (ServicePrincipal); Contributor (ServicePrincipal)
+  rg-cicd-prod: 2 assigned at this scope: Bicep What-If Reader (ServicePrincipal); Contributor (ServicePrincipal)
+
+--- 6. Actual cost for the two groups, 10-01-2026 to today (Cost Management data lags about a day) ---
+  throttled (429), waiting 30 s before try 2 of 4
+  total for the two groups: 0.00
+
+DONE cicd-check
