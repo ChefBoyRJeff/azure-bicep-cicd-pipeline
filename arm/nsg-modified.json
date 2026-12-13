@@ -1,0 +1,91 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+  "contentVersion": "1.1.0.0",
+  "parameters": {
+    "nsgName": {
+      "type": "string",
+      "defaultValue": "nsg-arm-gaps"
+    },
+    "location": {
+      "type": "string",
+      "defaultValue": "[resourceGroup().location]"
+    },
+    "allowedSourcePrefix": {
+      "type": "string",
+      "defaultValue": "10.60.0.0/24",
+      "metadata": {
+        "description": "Change 1: HTTPS is only allowed from this range (was any source)"
+      }
+    },
+    "environment": {
+      "type": "string",
+      "defaultValue": "lab",
+      "allowedValues": [
+        "lab",
+        "dev",
+        "prod"
+      ],
+      "metadata": {
+        "description": "Change 2: new parameter with allowed values, used in a tag"
+      }
+    }
+  },
+  "variables": {
+    "tags": {
+      "project": "az104-gaps",
+      "environment": "[parameters('environment')]",
+      "owner": "jeff",
+      "costCenter": "CC-1001"
+    }
+  },
+  "resources": [
+    {
+      "type": "Microsoft.Network/networkSecurityGroups",
+      "apiVersion": "2024-05-01",
+      "name": "[parameters('nsgName')]",
+      "location": "[parameters('location')]",
+      "tags": "[variables('tags')]",
+      "properties": {
+        "securityRules": [
+          {
+            "name": "Allow-HTTPS-In",
+            "properties": {
+              "priority": 100,
+              "direction": "Inbound",
+              "access": "Allow",
+              "protocol": "Tcp",
+              "sourceAddressPrefix": "[parameters('allowedSourcePrefix')]",
+              "sourcePortRange": "*",
+              "destinationAddressPrefix": "*",
+              "destinationPortRange": "443"
+            }
+          },
+          {
+            "name": "Deny-SSH-In",
+            "properties": {
+              "priority": 200,
+              "direction": "Inbound",
+              "access": "Deny",
+              "protocol": "Tcp",
+              "sourceAddressPrefix": "*",
+              "sourcePortRange": "*",
+              "destinationAddressPrefix": "*",
+              "destinationPortRange": "22",
+              "description": "Change 3: new rule"
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "outputs": {
+    "nsgId": {
+      "type": "string",
+      "value": "[resourceId('Microsoft.Network/networkSecurityGroups', parameters('nsgName'))]"
+    },
+    "ruleCount": {
+      "type": "int",
+      "value": "[length(reference(parameters('nsgName')).securityRules)]"
+    }
+  }
+}

@@ -93,6 +93,11 @@ For a controlled test, I first proved the lint gate: an unused parameter blocked
 
 The negative test taught me something too. My first attempt "failed" for the wrong reason: PowerShell `-replace` is case-insensitive and corrupted `destinationAddressPrefix` as well, so the test hit a type error instead of the overlap. I redid it with `-creplace` and read the failure text. And in GitHub rulesets, a skipped required check counts as passed, so the first job in a `needs` chain has to be required itself.
 
+## ARM JSON (AZ-104 gap session)
+Outside the pipeline, I wrote an NSG template in JSON, deployed it, then changed it by hand: a source range parameter, a new parameter with allowed values used in a tag, and a new rule. What-if showed one resource modified and 26 others in the group ignored (incremental mode). Deploying with a value outside the allowed list failed at validation, and the NSG's etag proved nothing had been written.
+
+Details: [docs/labs/arm-json-templates.md](docs/labs/arm-json-templates.md).
+
 ## Cost and security
 
 Cost Management shows no charges for either resource group from 10-01-2026 to 12-10-2026. VNets, NSGs and route tables have no charge, app registrations and roles are free, and Actions minutes are free on a public repository, so both environments can stay deployed for demos.
@@ -110,6 +115,7 @@ No pipeline identity has a subscription-scope role, the PR identity can't write,
 | `infra/` | `main.bicep`, `types.bicep` (user-defined types), `modules/vnet.bicep` and `nsg.bicep`, `params/dev.bicepparam` and `prod.bicepparam` |
 | `identity/bicep-whatif-reader.role.json` | The custom role, with a `{subscriptionId}` placeholder |
 | `scripts/` | `Initialize-PipelineIdentity.ps1` (idempotent setup) and `Test-SubnetLayout.ps1` (pre-merge CIDR check) |
+| `arm/` | AZ-104 gap session: the original and modified ARM JSON templates. Outside `infra/` so they never trigger the deploy workflow |
 | `docs/` | [Setup and teardown runbook](docs/runbooks/setup-and-teardown.md), [RCAs](docs/rca/), the original [plan](docs/plan.md), the [interview guide](docs/interview-guide.md), and [evidence](docs/evidence/) for every milestone |
 
 ## Limitations

@@ -1,0 +1,42 @@
+Excerpt from the AZ-104 gap session scripts (12-11/12-2026, rg-az104-gaps). Sections copied unchanged; subscription IDs, the synced user and other IDs masked.
+
+=== AZ-104 gap session build, 12-11-2026 10:29:18 AM EST ===
+--- 6. ARM JSON template: original, modified, deliberate failure (10:38:08 AM) ---
+  validate original: Succeeded
+  deploy original: Succeeded
+  nsg-arm-gaps after original: rules 100 Allow-HTTPS-In src=*; tags none
+  what-if: status Succeeded; Ignore 26, Modify 1
+    Ignore: Microsoft.AlertsManagement/actionRules/apr-gaps-backup-to-email
+    Ignore: Microsoft.AlertsManagement/actionRules/apr-gaps-maintenance
+    Ignore: Microsoft.Compute/disks/osdisk-vm-client
+    Ignore: Microsoft.Compute/disks/osdisk-vm-ops
+    Ignore: Microsoft.Compute/disks/osdisk-vm-web
+    Ignore: Microsoft.Compute/virtualMachines/vm-client
+    Ignore: Microsoft.Compute/virtualMachines/vm-ops
+    Ignore: Microsoft.Compute/virtualMachines/vm-ops/extensions/AzureMonitorLinuxAgent
+    Ignore: Microsoft.Compute/virtualMachines/vm-web
+    Ignore: Microsoft.Insights/activityLogAlerts/alert-gaps-vm-restart
+    Ignore: Microsoft.Insights/activityLogAlerts/alert-gaps-vm-restart-control
+    Ignore: Microsoft.Insights/dataCollectionRules/dcr-vminsights-gaps
+    Ignore: Microsoft.Network/applicationSecurityGroups/asg-clients
+    Ignore: Microsoft.Network/applicationSecurityGroups/asg-web
+    Ignore: Microsoft.Network/networkInterfaces/nic-vm-client
+    Ignore: Microsoft.Network/networkInterfaces/nic-vm-ops
+    Ignore: Microsoft.Network/networkInterfaces/nic-vm-web
+    Modify: Microsoft.Network/networkSecurityGroups/nsg-arm-gaps
+      Array properties.securityRules
+      Create tags
+    Ignore: Microsoft.Network/networkSecurityGroups/nsg-gaps-app
+    Ignore: Microsoft.Network/networkSecurityGroups/nsg-gaps-ops
+    Ignore: Microsoft.Network/publicIPAddresses/pip-vm-ops
+    Ignore: Microsoft.Network/virtualNetworks/vnet-gaps-app
+    Ignore: Microsoft.Network/virtualNetworks/vnet-gaps-ops
+    Ignore: Microsoft.RecoveryServices/vaults/rsv-gaps
+    Ignore: Microsoft.Storage/storageAccounts/stgapsoccckothgymqw
+    Ignore: Microsoft.Web/serverFarms/asp-gaps-westus3
+    Ignore: Microsoft.Web/sites/app-gaps-occckothgymqw
+  deploy modified: Succeeded; output ruleCount = 2
+  nsg-arm-gaps after modified: rules 100 Allow-HTTPS-In src=10.60.0.0/24; 200 Deny-SSH-In src=*; tags costCenter=CC-1001,environment=lab,owner=jeff,project=az104-gaps
+  deliberate failure: deploy the modified template with environment=test (not in allowedValues)
+    exit 1 (expect 1): ERROR: {"code": "InvalidTemplate", "message": "Deployment template validation failed: 'The provided value for the template parameter 'environment' is not valid. The value 'test' is not part of the allowed value(s): 'lab,dev,prod'.'.", "additionalInfo": [{"type": "TemplateViolation", "info": {"lineNumber": 23, "linePosition": 24, "path": "properties.template.parameters.environment.allowedValues"}}]}
+    NSG unchanged after the failure: True (etag compared)
