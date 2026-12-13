@@ -3,6 +3,8 @@
 !bicepconfig.json
 # The custom role definition is source, not build output (it was missing from the repo until 12-10-2026)
 !identity/*.role.json
+# Hand-written ARM JSON templates from the AZ-104 gap session (12-11-2026): source, not build output
+!arm/*.json
 
 # Local overrides (never committed)
 *.local.bicepparam
